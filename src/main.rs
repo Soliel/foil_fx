@@ -495,14 +495,22 @@ async fn main() -> Result<(), Box<dyn Error>> {
         spatial_bandwidth, range_bandwidth, fast_mode
     );
 
-    process_image(
-        input_path,
-        output_path,
-        spatial_bandwidth,
-        range_bandwidth,
-        fast_mode,
-    )
-    .await?;
+    let input_path = input_path.to_string();
+    let output_path = output_path.to_string();
+    let join_handle = tokio::spawn(async move {
+        let input_path = &input_path;
+        let output_path = &output_path;
+        process_image(
+            input_path,
+            output_path,
+            spatial_bandwidth,
+            range_bandwidth,
+            fast_mode,
+        )
+        .await;
+    });
+
+    join_handle.await?;
 
     Ok(())
 }
